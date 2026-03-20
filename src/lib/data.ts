@@ -2,11 +2,11 @@ import type { User, VisitLog, VisitPurpose } from '@/lib/types';
 import { add, sub } from 'date-fns';
 
 let users: User[] = [
-  { id: '20230101', name: 'Juan Dela Cruz', email: 'j.delacruz@neu.edu.ph', college: 'College of Engineering', isBlocked: false, avatarUrl: 'https://picsum.photos/seed/1/200/200' },
-  { id: '20230202', name: 'Maria Santos', email: 'm.santos@neu.edu.ph', college: 'College of Arts and Sciences', isBlocked: false, avatarUrl: 'https://picsum.photos/seed/2/200/200' },
-  { id: '20230303', name: 'Peter Jones', email: 'p.jones@neu.edu.ph', college: 'College of Business Administration', isBlocked: true, avatarUrl: 'https://picsum.photos/seed/3/200/200' },
-  { id: '20230404', name: 'Li Wei', email: 'l.wei@neu.edu.ph', college: 'College of Computer Studies', isBlocked: false, avatarUrl: 'https://picsum.photos/seed/4/200/200' },
-  { id: '20230505', name: 'Anna Garcia', email: 'a.garcia@neu.edu.ph', college: 'Office of the President', isBlocked: false, avatarUrl: 'https://picsum.photos/seed/5/200/200' },
+  { id: '20230101', name: 'Juan Dela Cruz', email: 'j.delacruz@neu.edu.ph', college: 'College of Engineering', isBlocked: false, avatarUrl: 'https://picsum.photos/seed/1/200/200', password: 'password123' },
+  { id: '20230202', name: 'Maria Santos', email: 'm.santos@neu.edu.ph', college: 'College of Arts and Sciences', isBlocked: false, avatarUrl: 'https://picsum.photos/seed/2/200/200', password: 'password123' },
+  { id: '20230303', name: 'Peter Jones', email: 'p.jones@neu.edu.ph', college: 'College of Business Administration', isBlocked: true, avatarUrl: 'https://picsum.photos/seed/3/200/200', password: 'password123' },
+  { id: '20230404', name: 'Li Wei', email: 'l.wei@neu.edu.ph', college: 'College of Computer Studies', isBlocked: false, avatarUrl: 'https://picsum.photos/seed/4/200/200', password: 'password123' },
+  { id: '20230505', name: 'Anna Garcia', email: 'a.garcia@neu.edu.ph', college: 'Office of the President', isBlocked: false, avatarUrl: 'https://picsum.photos/seed/5/200/200', password: 'password123' },
 ];
 
 const visitPurposes: VisitPurpose[] = ['Reading books', 'Research', 'Computer use', 'Assignments', 'Group study'];

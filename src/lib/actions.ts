@@ -9,25 +9,35 @@ import { format, eachDayOfInterval, startOfHour } from "date-fns";
 
 // --- Visitor Actions ---
 const LoginSchema = z.union([
-  z.object({ type: z.literal("id"), value: z.string().min(1, "ID is required") }),
-  z.object({ type: z.literal("email"), value: z.string().email("Invalid email address") }),
+  z.object({ 
+    type: z.literal("id"), 
+    value: z.string().min(1, "ID is required"),
+    password: z.string().min(1, "Password is required"),
+  }),
+  z.object({ 
+    type: z.literal("email"), 
+    value: z.string().email("Invalid email address"),
+    password: z.string().min(1, "Password is required"),
+  }),
 ]);
 
 export async function loginVisitor(prevState: any, formData: FormData) {
   const validatedFields = LoginSchema.safeParse({
     type: formData.get("type"),
     value: formData.get("value"),
+    password: formData.get("password"),
   });
 
   if (!validatedFields.success) {
-    return { error: "Invalid input." };
+    const firstError = validatedFields.error.errors[0].message;
+    return { error: firstError ?? "Invalid input. Please check all fields." };
   }
 
-  const { type, value } = validatedFields.data;
+  const { type, value, password } = validatedFields.data;
   const user = await findUser(type === "id" ? value : undefined, type === "email" ? value : undefined);
 
-  if (!user) {
-    return { error: "Visitor not found." };
+  if (!user || user.password !== password) {
+    return { error: "Invalid credentials." };
   }
 
   if (user.isBlocked) {
@@ -51,6 +61,7 @@ const RegisterSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
   college: z.string().min(1, "College/Office is required"),
+  password: z.string().min(6, "Password must be at least 6 characters."),
 });
 
 export async function registerVisitor(prevState: any, formData: FormData) {
@@ -59,6 +70,7 @@ export async function registerVisitor(prevState: any, formData: FormData) {
     name: formData.get("name"),
     email: formData.get("email"),
     college: formData.get("college"),
+    password: formData.get("password"),
   });
 
   if (!validatedFields.success) {

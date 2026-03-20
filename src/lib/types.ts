@@ -5,6 +5,7 @@ export type User = {
   college: string;
   isBlocked: boolean;
   avatarUrl: string;
+  password?: string;
 };
 
 export const visitPurposes = ['Reading books', 'Research', 'Computer use', 'Assignments', 'Group study'] as const;

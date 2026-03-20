@@ -42,19 +42,22 @@ export function LoginForm({ onLoginSuccess, onLoginBlocked, onGoToRegister }: Lo
       <CardHeader>
         <CardTitle>Library Check-in</CardTitle>
         <CardDescription>
-          Please enter your ID or institutional email to log your visit.
+          Please enter your credentials to log your visit.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="id" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="id">Tap ID</TabsTrigger>
+            <TabsTrigger value="id">Use ID</TabsTrigger>
             <TabsTrigger value="email">Use Email</TabsTrigger>
           </TabsList>
           <TabsContent value="id">
             <form action={formAction}>
-              <input type="hidden" name="type" value="id" />
-              <Input required name="value" type="text" placeholder="Enter NEU ID Number" className="mt-4" />
+              <div className="space-y-4 mt-4">
+                <input type="hidden" name="type" value="id" />
+                <Input required name="value" type="text" placeholder="Enter NEU ID Number" />
+                <Input required name="password" type="password" placeholder="Password" />
+              </div>
               <CardFooter className="px-0 pt-6">
                 <SubmitButton />
               </CardFooter>
@@ -62,8 +65,11 @@ export function LoginForm({ onLoginSuccess, onLoginBlocked, onGoToRegister }: Lo
           </TabsContent>
           <TabsContent value="email">
             <form action={formAction}>
-              <input type="hidden" name="type" value="email" />
-              <Input required name="value" type="email" placeholder="your.name@neu.edu.ph" className="mt-4" />
+              <div className="space-y-4 mt-4">
+                <input type="hidden" name="type" value="email" />
+                <Input required name="value" type="email" placeholder="your.name@neu.edu.ph" />
+                <Input required name="password" type="password" placeholder="Password" />
+              </div>
               <CardFooter className="px-0 pt-6">
                 <SubmitButton />
               </CardFooter>

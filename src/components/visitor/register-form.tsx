@@ -47,6 +47,7 @@ export function RegisterForm({ onRegisterSuccess, onGoToLogin }: RegisterFormPro
           <Input required name="name" type="text" placeholder="Full Name" />
           <Input required name="email" type="email" placeholder="Institutional Email (e.g., your.name@neu.edu.ph)" />
           <Input required name="college" type="text" placeholder="College or Office" />
+          <Input required name="password" type="password" placeholder="Password" />
           {state?.error && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
