@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'NEULibraryConnect',
-  description: 'NEU Library Visitor Logging System',
+  title: 'Metro Library',
+  description: 'Metro Library Visitor Logging System',
 };
 
 export default function RootLayout({

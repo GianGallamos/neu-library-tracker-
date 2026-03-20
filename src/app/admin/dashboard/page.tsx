@@ -14,18 +14,16 @@ export default async function DashboardPage() {
         <p className="text-muted-foreground">An overview of library visitor statistics.</p>
       </div>
 
-      <StatCards visits={visits} />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        <div className="xl:col-span-2 space-y-8">
             <VisitorChart visits={visits} />
+            <RecentVisits visits={visits.slice(0,10)} />
         </div>
-        <div className="lg:col-span-1">
+        <div className="xl:col-span-1 space-y-8">
+            <StatCards visits={visits} />
             <AiInsights />
         </div>
       </div>
-      
-      <RecentVisits visits={visits.slice(0,10)} />
     </div>
   );
 }
