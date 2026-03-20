@@ -1,0 +1,139 @@
+"use server";
+
+import { z } from "zod";
+import { findUser, addVisitLog, getUsers, toggleUserBlock, getVisitLogs } from "@/lib/data";
+import type { VisitPurpose } from "./types";
+import { redirect } from "next/navigation";
+import { adminTrendInsights } from "@/ai/flows/admin-trend-insights";
+import { format, eachDayOfInterval, startOfHour } from "date-fns";
+
+// --- Visitor Actions ---
+const LoginSchema = z.union([
+  z.object({ type: z.literal("id"), value: z.string().min(1, "ID is required") }),
+  z.object({ type: z.literal("email"), value: z.string().email("Invalid email address") }),
+]);
+
+export async function loginVisitor(prevState: any, formData: FormData) {
+  const validatedFields = LoginSchema.safeParse({
+    type: formData.get("type"),
+    value: formData.get("value"),
+  });
+
+  if (!validatedFields.success) {
+    return { error: "Invalid input." };
+  }
+
+  const { type, value } = validatedFields.data;
+  const user = await findUser(type === "id" ? value : undefined, type === "email" ? value : undefined);
+
+  if (!user) {
+    return { error: "Visitor not found." };
+  }
+
+  if (user.isBlocked) {
+    return { error: "Access denied. Please see the librarian.", blocked: true };
+  }
+
+  return { data: user };
+}
+
+export async function logVisit(userId: string, purpose: VisitPurpose) {
+  try {
+    const newLog = await addVisitLog(userId, purpose);
+    return { data: newLog };
+  } catch (error) {
+    return { error: "Failed to log visit." };
+  }
+}
+
+// --- Admin Actions ---
+const AdminLoginSchema = z.object({
+  password: z.string(),
+});
+
+export async function authenticateAdmin(prevState: any, formData: FormData) {
+  const validatedFields = AdminLoginSchema.safeParse({
+    password: formData.get("password"),
+  });
+
+  if (!validatedFields.success) {
+    return { error: "Invalid input." };
+  }
+
+  // In a real app, you'd use a more secure method like next-auth.
+  // For this demo, we'll use a simple hardcoded password.
+  if (validatedFields.data.password !== "password123") {
+    return { error: "Incorrect password." };
+  }
+
+  redirect("/admin/dashboard");
+}
+
+
+export async function adminToggleUserBlock(userId: string) {
+    try {
+        const user = await toggleUserBlock(userId);
+        return { data: user };
+    } catch(e) {
+        const error = e as Error;
+        return { error: error.message };
+    }
+}
+
+export async function getAdminData() {
+    const [users, visits] = await Promise.all([getUsers(), getVisitLogs()]);
+    return { users, visits };
+}
+
+export async function getAITrendInsights(startDate: Date, endDate: Date) {
+  const logs = await getVisitLogs();
+
+  const filteredLogs = logs.filter(log => log.timestamp >= startDate && log.timestamp <= endDate);
+
+  // Process data for AI
+  const dailyVisitorCounts: { [key: string]: number } = {};
+  const dates = eachDayOfInterval({ start: startDate, end: endDate });
+  dates.forEach(date => {
+    dailyVisitorCounts[format(date, 'yyyy-MM-dd')] = 0;
+  });
+  filteredLogs.forEach(log => {
+    const dateStr = format(log.timestamp, 'yyyy-MM-dd');
+    if(dailyVisitorCounts[dateStr] !== undefined) {
+      dailyVisitorCounts[dateStr]++;
+    }
+  });
+
+  const hourlyVisitCounts: { [key: string]: number } = {};
+  for (let i=8; i < 20; i++) { // Assuming library hours 8 AM to 8 PM
+    const hourKey = `${String(i).padStart(2, '0')}:00-${String(i+1).padStart(2, '0')}:00`;
+    hourlyVisitCounts[hourKey] = 0;
+  }
+  filteredLogs.forEach(log => {
+      const hour = log.timestamp.getHours();
+      if(hour >= 8 && hour < 20) {
+        const hourKey = `${String(hour).padStart(2, '0')}:00-${String(hour+1).padStart(2, '0')}:00`;
+        hourlyVisitCounts[hourKey]++;
+      }
+  });
+
+
+  const purposeCounts: { [key: string]: number } = {};
+  filteredLogs.forEach(log => {
+    purposeCounts[log.purpose] = (purposeCounts[log.purpose] || 0) + 1;
+  });
+
+  const input = {
+    customDateRange: `from ${format(startDate, 'yyyy-MM-dd')} to ${format(endDate, 'yyyy-MM-dd')}`,
+    dailyVisitorCounts: Object.entries(dailyVisitorCounts).map(([date, count]) => ({ date, count })),
+    hourlyVisitCounts: Object.entries(hourlyVisitCounts).map(([hour, count]) => ({ hour, count })),
+    purposeCounts: Object.entries(purposeCounts).map(([purpose, count]) => ({ purpose, count })),
+  };
+
+  try {
+    const result = await adminTrendInsights(input);
+    return { data: result.summary };
+  } catch (error) {
+    console.error("AI insight generation failed:", error);
+    return { error: "Could not generate AI insights at this time." };
+  }
+}
