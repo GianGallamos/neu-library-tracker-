@@ -14,6 +14,7 @@ import type { User } from "@/lib/types";
 interface LoginFormProps {
   onLoginSuccess: (user: User) => void;
   onLoginBlocked: () => void;
+  onGoToRegister: () => void;
 }
 
 function SubmitButton() {
@@ -25,7 +26,7 @@ function SubmitButton() {
   );
 }
 
-export function LoginForm({ onLoginSuccess, onLoginBlocked }: LoginFormProps) {
+export function LoginForm({ onLoginSuccess, onLoginBlocked, onGoToRegister }: LoginFormProps) {
   const [state, formAction] = useFormState(loginVisitor, null);
 
   useEffect(() => {
@@ -50,22 +51,24 @@ export function LoginForm({ onLoginSuccess, onLoginBlocked }: LoginFormProps) {
             <TabsTrigger value="id">Tap ID</TabsTrigger>
             <TabsTrigger value="email">Use Email</TabsTrigger>
           </TabsList>
-          <form action={formAction}>
-            <TabsContent value="id">
-                <input type="hidden" name="type" value="id" />
-                <Input required name="value" type="text" placeholder="Enter NEU ID Number" className="mt-4" />
-                <CardFooter className="px-0 pt-6">
-                    <SubmitButton />
-                </CardFooter>
-            </TabsContent>
-            <TabsContent value="email">
-                <input type="hidden" name="type" value="email" />
-                <Input required name="value" type="email" placeholder="your.name@neu.edu.ph" className="mt-4" />
-                <CardFooter className="px-0 pt-6">
-                    <SubmitButton />
-                </CardFooter>
-            </TabsContent>
-          </form>
+          <TabsContent value="id">
+            <form action={formAction}>
+              <input type="hidden" name="type" value="id" />
+              <Input required name="value" type="text" placeholder="Enter NEU ID Number" className="mt-4" />
+              <CardFooter className="px-0 pt-6">
+                <SubmitButton />
+              </CardFooter>
+            </form>
+          </TabsContent>
+          <TabsContent value="email">
+            <form action={formAction}>
+              <input type="hidden" name="type" value="email" />
+              <Input required name="value" type="email" placeholder="your.name@neu.edu.ph" className="mt-4" />
+              <CardFooter className="px-0 pt-6">
+                <SubmitButton />
+              </CardFooter>
+            </form>
+          </TabsContent>
         </Tabs>
         {state?.error && !state.blocked && (
           <Alert variant="destructive" className="mt-4">
@@ -75,6 +78,14 @@ export function LoginForm({ onLoginSuccess, onLoginBlocked }: LoginFormProps) {
           </Alert>
         )}
       </CardContent>
+      <CardFooter className="flex-col !pt-0">
+        <div className="text-sm text-muted-foreground">
+          New visitor?{" "}
+          <Button variant="link" className="p-0 h-auto" onClick={onGoToRegister}>
+            Create an account.
+          </Button>
+        </div>
+      </CardFooter>
     </>
   );
 }

@@ -47,6 +47,26 @@ export async function findUser(id?: string, email?: string): Promise<User | unde
   return undefined;
 }
 
+export async function addUser(userData: Omit<User, 'isBlocked' | 'avatarUrl'>): Promise<User> {
+  const existingUserById = await findUser(userData.id);
+  if (existingUserById) {
+    throw new Error('A user with this ID already exists.');
+  }
+  const existingUserByEmail = await findUser(undefined, userData.email);
+  if (existingUserByEmail) {
+    throw new Error('A user with this email already exists.');
+  }
+
+  const newUser: User = {
+    ...userData,
+    isBlocked: false,
+    avatarUrl: `https://picsum.photos/seed/${userData.id}/200/200`,
+  };
+  users.unshift(newUser);
+  return newUser;
+}
+
+
 export async function addVisitLog(userId: string, purpose: VisitPurpose): Promise<VisitLog> {
   const user = await findUser(userId);
   if (!user) {

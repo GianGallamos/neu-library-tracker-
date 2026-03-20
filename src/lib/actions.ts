@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { findUser, addVisitLog, getUsers, toggleUserBlock, getVisitLogs } from "@/lib/data";
+import { findUser, addVisitLog, getUsers, toggleUserBlock, getVisitLogs, addUser } from "@/lib/data";
 import type { VisitPurpose } from "./types";
 import { redirect } from "next/navigation";
 import { adminTrendInsights } from "@/ai/flows/admin-trend-insights";
@@ -45,6 +45,38 @@ export async function logVisit(userId: string, purpose: VisitPurpose) {
     return { error: "Failed to log visit." };
   }
 }
+
+const RegisterSchema = z.object({
+  id: z.string().min(1, "ID is required"),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email address"),
+  college: z.string().min(1, "College/Office is required"),
+});
+
+export async function registerVisitor(prevState: any, formData: FormData) {
+  const validatedFields = RegisterSchema.safeParse({
+    id: formData.get("id"),
+    name: formData.get("name"),
+    email: formData.get("email"),
+    college: formData.get("college"),
+  });
+
+  if (!validatedFields.success) {
+    const firstError = validatedFields.error.errors[0].message;
+    return { error: firstError ?? "Invalid input. Please check all fields." };
+  }
+
+  try {
+    const newUser = await addUser(validatedFields.data);
+    return { data: newUser };
+  } catch (error) {
+    if (error instanceof Error) {
+      return { error: error.message };
+    }
+    return { error: "An unknown error occurred during registration." };
+  }
+}
+
 
 // --- Admin Actions ---
 const AdminLoginSchema = z.object({

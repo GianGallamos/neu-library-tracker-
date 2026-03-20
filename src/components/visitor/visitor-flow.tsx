@@ -6,8 +6,9 @@ import { LoginForm } from './login-form';
 import { PurposeForm } from './purpose-form';
 import { WelcomeCard } from './welcome-card';
 import { BlockedCard } from './blocked-card';
+import { RegisterForm } from './register-form';
 
-type Step = 'login' | 'purpose' | 'welcome' | 'blocked';
+type Step = 'login' | 'register' | 'purpose' | 'welcome' | 'blocked';
 
 export function VisitorFlow() {
   const [step, setStep] = useState<Step>('login');
@@ -25,6 +26,12 @@ export function VisitorFlow() {
     setError(null);
   }, []);
 
+  const handleRegisterSuccess = useCallback((user: User) => {
+    setCurrentUser(user);
+    setStep('purpose');
+    setError(null);
+  }, []);
+
   const handlePurposeSelected = useCallback(() => {
     setStep('welcome');
   }, []);
@@ -35,6 +42,14 @@ export function VisitorFlow() {
     setError(null);
   }, []);
 
+  const handleGoToRegister = useCallback(() => {
+    setStep('register');
+  }, []);
+  
+  const handleGoToLogin = useCallback(() => {
+    setStep('login');
+  }, []);
+
   const renderStep = () => {
     switch (step) {
       case 'login':
@@ -42,8 +57,11 @@ export function VisitorFlow() {
           <LoginForm 
             onLoginSuccess={handleLoginSuccess}
             onLoginBlocked={handleLoginBlocked}
+            onGoToRegister={handleGoToRegister}
           />
         );
+      case 'register':
+        return <RegisterForm onRegisterSuccess={handleRegisterSuccess} onGoToLogin={handleGoToLogin} />;
       case 'purpose':
         if (!currentUser) {
             handleReset();
